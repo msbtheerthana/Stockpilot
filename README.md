@@ -169,7 +169,7 @@ GitHub: https://github.com/msbtheerthana
 ![Dashboard](screenshots/Dashboard.png)
 
 ### Product Management
-![Product Management](screenshots/Products.png)
+![Product Management](screenshots/Product.png)
 
 ### Supplier Management
 ![Supplier Management](screenshots/Suppliers.png)
