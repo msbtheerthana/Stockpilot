@@ -1,0 +1,118 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Products | StockPilot</title>
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body>
+
+<div class="form-page assign-product-page">
+
+    <!-- Page Header -->
+    <div class="form-page-header">
+        <div>
+            <h1>Assign Products to Suppliers</h1>
+            <p>Connect products with their suppliers and manage supplier-specific purchase prices.</p>
+        </div>
+    </div>
+
+    <!-- Information -->
+    <div class="assignment-info">
+        <div class="assignment-info-icon">↗</div>
+        <div>
+            <h3>Why assign products?</h3>
+            <p>
+                Assigning a product to a supplier helps you track who supplies each item
+                and use the correct purchase price when creating purchase orders.
+            </p>
+        </div>
+    </div>
+
+    <!-- Assignment Form -->
+    <div class="product-form-card assignment-card">
+
+        <div class="assignment-card-heading">
+            <h2 class="section-heading">Supplier Product Assignment</h2>
+            <p>Enter the details below to create a supplier-product connection.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label for="supplier">Select Supplier</label>
+
+                    <select name="supplier" id="supplier" required>
+                        <option value="">Choose a supplier</option>
+
+                        {% for supplier in suppliers %}
+                        <option value="{{ supplier.id }}">
+                            {{ supplier.supplier_name }} - {{ supplier.contact_person }} (ID: {{ supplier.id }})
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <small>Select the supplier who provides this product.</small>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="product">Select Product</label>
+
+                    <select name="product" id="product" required>
+                        <option value="">Choose a product</option>
+
+                        {% for product in products %}
+                        <option value="{{ product.id }}">
+                            {{ product.product_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <small>Choose the product supplied by the selected supplier.</small>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="purchase_price">Purchase Price (₹)</label>
+
+                    <input
+                        type="number"
+                        name="purchase_price"
+                        id="purchase_price"
+                        step="0.01"
+                        min="0"
+                        placeholder="Enter supplier purchase price"
+                        required
+                    >
+
+                    <small>Enter the price at which you purchase this product from the supplier.</small>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">Assign Product</button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="page-footer">
+        <a href="{% url 'dashboard' %}" class="back-dashboard">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

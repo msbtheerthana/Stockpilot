@@ -1,0 +1,114 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales History | StockPilot</title>
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body>
+
+<div class="form-page sales-history-page">
+
+    <!-- PAGE HEADER -->
+    <div class="form-page-header">
+        <div>
+            <h1>Sales History</h1>
+            <p>View previous sales, track customer payments and access generated invoices.</p>
+        </div>
+
+        <a href="{% url 'add_sale' %}" class="add-product-btn">
+            + Create New Sale
+        </a>
+    </div>
+
+    <!-- SALES RECORDS -->
+    <div class="products-table-card">
+
+        <div class="sales-history-heading">
+            <div>
+                <h2>Sales Records</h2>
+                <p>All customer transactions and generated invoices.</p>
+            </div>
+
+            <span class="sales-record-count">
+                {{ sales|length }} Records
+            </span>
+        </div>
+
+        <div class="table-container">
+
+            <table class="products-table sales-history-table">
+
+                <thead>
+                    <tr>
+                        <th>Invoice Number</th>
+                        <th>Customer Name</th>
+                        <th>Sale Date</th>
+                        <th>Total Amount</th>
+                        <th>Payment Method</th>
+                        <th>Invoice</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+
+                        <td>
+                            <strong>{{ sale.invoice_number }}</strong>
+                        </td>
+
+                        <td>
+                            <strong>{{ sale.customer_name }}</strong>
+                        </td>
+
+                        <td>{{ sale.sale_date|date:"d M Y, h:i A" }}</td>
+
+                        <td>
+                            <strong>₹ {{ sale.total_amount }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="payment-method">
+                                {{ sale.payment_method }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{% url 'view_invoice' sale.id %}"
+                               class="view-invoice-btn">
+                                View Invoice →
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-table-message">
+                            No sales records found. Create your first sale to see it here.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="page-footer">
+        <a href="{% url 'dashboard' %}" class="back-dashboard">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

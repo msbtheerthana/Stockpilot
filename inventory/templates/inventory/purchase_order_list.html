@@ -1,0 +1,131 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Orders | StockPilot</title>
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body>
+
+<div class="form-page purchase-order-page">
+
+    <!-- Page Header -->
+    <div class="form-page-header">
+        <div>
+            <h1>Purchase Orders</h1>
+            <p>Track supplier orders, monitor order status and manage incoming stock.</p>
+        </div>
+
+        <a href="{% url 'add_purchase_order' %}" class="add-product-btn">
+            + Create Purchase Order
+        </a>
+    </div>
+
+    <!-- Order History -->
+    <div class="products-table-card">
+
+        <div class="purchase-table-heading">
+            <div>
+                <h2>Order History</h2>
+                <p>Review all purchase orders created for your store.</p>
+            </div>
+
+            <span class="purchase-count">
+                {{ purchase_orders|length }} Orders
+            </span>
+        </div>
+
+        <div class="table-container">
+
+            <table class="products-table purchase-orders-table">
+
+                <thead>
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Supplier</th>
+                        <th>Order Date</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for order in purchase_orders %}
+                    <tr>
+
+                        <td>
+                            <strong>{{ order.order_number }}</strong>
+                        </td>
+
+                        <td>{{ order.supplier.supplier_name }}</td>
+
+                        <td>{{ order.order_date }}</td>
+
+                        <td>
+                            <strong>₹ {{ order.total_amount }}</strong>
+                        </td>
+
+                        <td>
+                            {% if order.status == 'PENDING' %}
+                                <span class="order-status pending-status">
+                                    Pending
+                                </span>
+                            {% else %}
+                                <span class="order-status received-status">
+                                    Received
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if order.status == 'PENDING' %}
+                                <form method="POST"
+                                      action="{% url 'receive_purchase_order' order.id %}"
+                                      class="receive-order-form">
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="receive-btn"
+                                            onclick="return confirm('Are you sure you want to receive this purchase order? Stock quantities will be updated.')">
+                                        Receive Order
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="received-label">
+                                    ✓ Received
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-table-message">
+                            No purchase orders found. Create your first purchase order to get started.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="page-footer">
+        <a href="{% url 'dashboard' %}" class="back-dashboard">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

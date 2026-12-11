@@ -1,0 +1,65 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Products | StockPilot</title>
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body>
+
+<div class="form-page">
+
+    <div class="form-page-header">
+        <h1>Supplier Products</h1>
+        <p>Products supplied by {{ supplier.supplier_name }}</p>
+    </div>
+
+    <div class="products-table-card">
+        <div class="table-container">
+
+            <table class="products-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Name</th>
+                        <th>Purchase Price</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in supplier_products %}
+                    <tr>
+                        <td>{{ item.product.id }}</td>
+                        <td>{{ item.product.product_name }}</td>
+                        <td>₹{{ item.purchase_price }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="3">
+                            No products have been assigned to this supplier yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <div class="page-footer">
+        <a href="{% url 'supplier_list' %}" class="back-dashboard">
+            ← Back to Suppliers
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

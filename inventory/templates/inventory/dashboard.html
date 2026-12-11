@@ -1,0 +1,296 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPilot | Dashboard</title>
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">S</div>
+            <div>
+                <h2>StockPilot</h2>
+                <p>Inventory Management</p>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <a href="{% url 'dashboard' %}" class="nav-link active">
+                <span class="nav-icon">▦</span> Dashboard
+            </a>
+
+            <a href="{% url 'product_list' %}" class="nav-link">
+                <span class="nav-icon">▣</span> Products
+            </a>
+
+            <a href="{% url 'add_product' %}" class="nav-link">
+                <span class="nav-icon">＋</span> Add Product
+            </a>
+
+            {% if user.is_superuser or user.groups.all.0.name == "Owner" %}
+
+            <p class="menu-heading">SUPPLIERS</p>
+
+            <a href="{% url 'supplier_list' %}" class="nav-link">
+                <span class="nav-icon">♧</span> Suppliers
+            </a>
+
+            <a href="{% url 'assign_supplier_product' %}" class="nav-link">
+                <span class="nav-icon">⇄</span> Assign Products
+            </a>
+
+            <a href="{% url 'purchase_order_list' %}" class="nav-link">
+                <span class="nav-icon">▤</span> Purchase Orders
+            </a>
+
+            <a href="{% url 'reports' %}" class="nav-link">
+                <span class="nav-icon">▥</span> Reports
+            </a>
+
+            {% endif %}
+
+            <p class="menu-heading">STOCK MANAGEMENT</p>
+
+            <a href="{% url 'stock_in' %}" class="nav-link">
+                <span class="nav-icon">↙</span> Stock In
+            </a>
+
+            <a href="{% url 'stock_history' %}" class="nav-link">
+                <span class="nav-icon">◷</span> Stock History
+            </a>
+
+            <a href="{% url 'stock_adjust' %}" class="nav-link">
+                <span class="nav-icon">⇅</span> Stock Adjustment
+            </a>
+
+            <p class="menu-heading">SALES</p>
+
+            <a href="{% url 'add_sale' %}" class="nav-link">
+                <span class="nav-icon">＋</span> New Sale
+            </a>
+
+            <a href="{% url 'sales_history' %}" class="nav-link">
+                <span class="nav-icon">▤</span> Sales History
+            </a>
+
+            <a href="{% url 'add_product_return' %}" class="nav-link">
+                <span class="nav-icon">↩</span> Product Returns
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+            <a href="{% url 'logout' %}" class="nav-link logout-link">
+                <span class="nav-icon">⇥</span> Logout
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+        <header class="top-header">
+
+            <div class="dashboard-welcome">
+                <span class="dashboard-eyebrow">OVERVIEW</span>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Here's your inventory overview.</p>
+            </div>
+
+            <div class="user-info">
+
+                <div class="user-avatar">
+                    {% if request.user.is_superuser or request.user.groups.all.0.name == "Owner" %}
+                    O
+                    {% else %}
+                    W
+                    {% endif %}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ request.user.username }}</strong>
+                    <p>
+                        {% if request.user.is_superuser or request.user.groups.all.0.name == "Owner" %}
+                        Owner
+                        {% else %}
+                        Worker
+                        {% endif %}
+                    </p>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- SHOP INTRODUCTION -->
+        <section class="dashboard-intro">
+            <div>
+                <span class="intro-label">BUSINESS OVERVIEW</span>
+                <h2>Kathirvelan Electronics</h2>
+                <p>Manage your products, monitor stock levels and keep track of daily activities.</p>
+            </div>
+
+            <div class="intro-icon">▣</div>
+        </section>
+
+
+        <!-- INVENTORY OVERVIEW -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Inventory Overview</h2>
+                    <p>Monitor your shop's inventory at a glance.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card blue-card">
+                    <div class="stat-top">
+                        <div class="stat-icon">▣</div>
+                        <span class="stat-label">PRODUCTS</span>
+                    </div>
+                    <p>Total Products</p>
+                    <h2>{{ total_products }}</h2>
+                    <span class="stat-description">Products in your inventory</span>
+                </div>
+
+                <div class="stat-card purple-card">
+                    <div class="stat-top">
+                        <div class="stat-icon">♧</div>
+                        <span class="stat-label">SUPPLIERS</span>
+                    </div>
+                    <p>Total Suppliers</p>
+                    <h2>{{ total_suppliers }}</h2>
+                    <span class="stat-description">Registered suppliers</span>
+                </div>
+
+                <div class="stat-card orange-card">
+                    <div class="stat-top">
+                        <div class="stat-icon">⚠</div>
+                        <span class="stat-label">LOW STOCK</span>
+                    </div>
+                    <p>Low Stock Products</p>
+                    <h2>{{ low_stock_products }}</h2>
+                    <span class="stat-description">Products needing attention</span>
+                </div>
+
+                <div class="stat-card red-card">
+                    <div class="stat-top">
+                        <div class="stat-icon">!</div>
+                        <span class="stat-label">OUT OF STOCK</span>
+                    </div>
+                    <p>Out of Stock Products</p>
+                    <h2>{{ out_of_stock_products }}</h2>
+                    <span class="stat-description">Products currently unavailable</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT STOCK MOVEMENTS -->
+        <section class="dashboard-section">
+
+            <div class="section-heading movement-section-heading">
+                <div>
+                    <h2>Recent Stock Movements</h2>
+                    <p>Keep track of your latest stock activities.</p>
+                </div>
+
+                <a href="{% url 'stock_history' %}" class="view-history-link">
+                    View Stock History →
+                </a>
+            </div>
+
+            <div class="table-card">
+
+                <div class="table-container">
+
+                    <table class="dashboard-table">
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Movement Type</th>
+                                <th>Quantity</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for movement in recent_movements %}
+
+                            <tr>
+                                <td class="movement-product">
+                                    {{ movement.product.product_name }}
+                                </td>
+
+                                <td>
+                                    {% if movement.movement_type == 'IN' %}
+                                    <span class="movement-badge movement-in">IN</span>
+                                    {% elif movement.movement_type == 'OUT' %}
+                                    <span class="movement-badge movement-out">OUT</span>
+                                    {% else %}
+                                    <span class="movement-badge">
+                                        {{ movement.movement_type }}
+                                    </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ movement.quantity }}</td>
+                                <td>{{ movement.created_at }}</td>
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="4" class="empty-message">
+                                    No stock movements found.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>© StockPilot | Inventory Management System</p>
+            <span>Powered by StockPilot</span>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 - Permission Denied | StockPilot</title>
+
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 20px;
+        }
+
+        .permission-container {
+            width: 100%;
+            max-width: 500px;
+            background: #ffffff;
+            padding: 45px 35px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .error-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #fee2e2;
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            font-weight: bold;
+        }
+
+        .permission-container h1 {
+            background: none;
+            color: #1d4ed8 !important;
+            font-size: 32px;
+            margin-bottom: 25px;
+        }
+
+        .permission-container h2 {
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        .permission-container p {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .permission-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .permission-button:hover {
+            background: #1d4ed8;
+        }
+
+        .permission-footer {
+            margin-top: 25px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="permission-container">
+
+    <h1>StockPilot</h1>
+
+    <div class="error-icon">!</div>
+
+    <h2>403 - Permission Denied</h2>
+
+    <p>
+        Sorry! You do not have permission to access this page.
+        Please contact your administrator if you believe this is a mistake.
+    </p>
+
+    <a href="{% url 'dashboard' %}" class="permission-button">
+        Back to Dashboard
+    </a>
+
+    <div class="permission-footer">
+        © 2026 StockPilot. All rights reserved.
+    </div>
+
+</div>
+
+</body>
+</html>

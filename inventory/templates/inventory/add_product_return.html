@@ -1,0 +1,168 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Returns | StockPilot</title>
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body>
+
+<div class="form-page product-return-page">
+
+    <!-- PAGE HEADER -->
+    <div class="form-page-header">
+        <div>
+            <h1>Product Returns</h1>
+            <p>Process customer returns and update your inventory records.</p>
+        </div>
+    </div>
+
+    <!-- INFORMATION BANNER -->
+    <div class="return-info-banner">
+        <div class="return-info-icon">↩</div>
+        <div>
+            <h3>Process a Customer Return</h3>
+            <p>
+                Select the original invoice, choose the purchased product,
+                enter the return quantity and provide the reason for return.
+            </p>
+        </div>
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    {% if error %}
+    <div class="stock-error">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- RETURN FORM -->
+    <div class="product-form-card return-form-card">
+
+        <div class="return-form-heading">
+            <span class="return-step">01</span>
+            <div>
+                <h2 class="section-heading">Return Information</h2>
+                <p>Enter the details of the product being returned.</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                <!-- INVOICE -->
+                <div class="form-group full-width">
+                    <label for="sale">Select Sale / Invoice</label>
+
+                    <select name="sale" id="sale" required>
+                        <option value="">Select Invoice</option>
+
+                        {% for sale in sales %}
+                        <option value="{{ sale.id }}"
+                            {% if selected_sale_id == sale.id|stringformat:"s" %}selected{% endif %}>
+                            {{ sale.invoice_number }} - {{ sale.customer_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <small>Select the original invoice for this return.</small>
+                </div>
+
+                <!-- PRODUCT -->
+                <div class="form-group full-width">
+                    <label for="product">Select Product</label>
+
+                    <select name="product" id="product" required>
+                        <option value="">Select Product</option>
+
+                        {% for item in sale_items %}
+                        <option value="{{ item.product.id }}">
+                            {{ item.product.product_name }}
+                            (Purchased: {{ item.quantity }})
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <small>Only products from the selected sale are listed.</small>
+                </div>
+
+                <!-- QUANTITY -->
+                <div class="form-group">
+                    <label for="quantity">Return Quantity</label>
+
+                    <input
+                        type="number"
+                        name="quantity"
+                        id="quantity"
+                        min="1"
+                        placeholder="Enter quantity"
+                        required
+                    >
+
+                    <small>Enter the number of units being returned.</small>
+                </div>
+
+                <!-- REASON -->
+                <div class="form-group">
+                    <label for="return_reason">Return Reason</label>
+
+                    <input
+                        type="text"
+                        name="return_reason"
+                        id="return_reason"
+                        placeholder="Enter reason for return"
+                    >
+
+                    <small>Example: Defective product or damaged item.</small>
+                </div>
+
+            </div>
+
+            <!-- FORM ACTION -->
+            <div class="return-form-actions">
+                <button type="submit" class="return-submit-btn">
+                    Process Return
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- FOOTER NAVIGATION -->
+    <div class="page-footer">
+        <a href="{% url 'sales_history' %}" class="back-dashboard">
+            ← Back to Sales History
+        </a>
+
+        <a href="{% url 'dashboard' %}" class="back-dashboard">
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+<!-- INVOICE SELECTION -->
+<script>
+    const saleDropdown = document.getElementById('sale');
+
+    saleDropdown.addEventListener('change', function () {
+
+        const saleId = this.value;
+
+        if (saleId) {
+            window.location.href =
+                "{% url 'add_product_return' %}?sale_id=" + saleId;
+        }
+
+    });
+</script>
+
+</body>
+</html>

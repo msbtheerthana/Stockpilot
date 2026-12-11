@@ -1,0 +1,118 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPilot | Login</title>
+
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body class="login-page">
+
+    <div class="login-container">
+
+        <!-- BRAND -->
+        <div class="login-brand">
+
+            <div class="login-brand-icon">S</div>
+
+            <h1>StockPilot</h1>
+
+            <p>Smart Inventory & Supplier Management</p>
+
+        </div>
+
+
+        <!-- LOGIN CARD -->
+        <div class="login-card">
+
+            <div class="login-card-heading">
+
+                <span class="login-eyebrow">WELCOME BACK</span>
+
+                <h2>Sign in to your account</h2>
+
+                <p>Enter your credentials to access your dashboard.</p>
+
+            </div>
+
+
+            <!-- ERROR MESSAGE -->
+            {% if error %}
+                <div class="login-error">
+                    <span>!</span>
+                    {{ error }}
+                </div>
+            {% endif %}
+
+
+            <!-- LOGIN FORM -->
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="login-field">
+
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="login-field">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                </div>
+
+
+                <button type="submit" class="login-button">
+                    Login to Dashboard
+                    <span>→</span>
+                </button>
+
+            </form>
+
+
+            <div class="login-security-note">
+                <span>✓</span>
+                Secure access to your inventory system
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER -->
+        <div class="login-footer">
+
+            <p>© 2026 StockPilot. All rights reserved.</p>
+
+            <span>Inventory Management System</span>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

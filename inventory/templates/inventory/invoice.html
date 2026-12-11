@@ -1,0 +1,158 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Invoice | StockPilot</title>
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body>
+
+<div class="invoice-page">
+
+    <div class="invoice-card">
+
+        <!-- HEADER -->
+        <div class="invoice-header">
+            <div class="invoice-brand">
+                <h1>Kathirvelan Electronics</h1>
+                <p>Electronics Sales &amp; Accessories</p>
+                <span class="invoice-powered">◆ Powered by StockPilot</span>
+            </div>
+
+            <div class="invoice-heading-right">
+                <span class="invoice-label">SALES INVOICE</span>
+                <p>Original Customer Copy</p>
+            </div>
+        </div>
+
+        <!-- INVOICE AND CUSTOMER DETAILS -->
+        <div class="invoice-details-grid">
+
+            <div class="invoice-detail-box">
+                <h3>▤ &nbsp; INVOICE DETAILS</h3>
+
+                <p>
+                    <span>Invoice Number</span>
+                    <strong>{{ sale.invoice_number }}</strong>
+                </p>
+
+                <p>
+                    <span>Invoice Date</span>
+                    <strong>{{ sale.sale_date }}</strong>
+                </p>
+            </div>
+
+            <div class="invoice-detail-box">
+                <h3>♙ &nbsp; BILL TO</h3>
+
+                <p>
+                    <span>Customer Name</span>
+                    <strong>{{ sale.customer_name }}</strong>
+                </p>
+
+                <p>
+                    <span>Phone Number</span>
+                    <strong>{{ sale.customer_phone }}</strong>
+                </p>
+            </div>
+
+        </div>
+
+        <!-- PRODUCTS TABLE -->
+        <div class="invoice-products">
+
+            <div class="invoice-section-heading">
+                <h3>▣ &nbsp; PURCHASED PRODUCTS</h3>
+                <p>Details of items purchased</p>
+            </div>
+
+            <div class="table-container">
+                <table class="invoice-products-table">
+                    <thead>
+                        <tr>
+                            <th>SL. NO.</th>
+                            <th>PRODUCT</th>
+                            <th>QUANTITY</th>
+                            <th>UNIT PRICE</th>
+                            <th>SUBTOTAL</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in sale_items %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ item.product.product_name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹ {{ item.unit_price }}</td>
+                            <td><strong>₹ {{ item.subtotal }}</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">No products found for this invoice.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <!-- PAYMENT AND TOTAL -->
+        <div class="invoice-total">
+
+            <div class="invoice-payment-info">
+                <h3>▣ &nbsp; PAYMENT METHOD</h3>
+                <strong>{{ sale.payment_method }}</strong>
+                <p>Thank you for shopping with us.</p>
+            </div>
+
+            <div class="grand-total">
+                <span>GRAND TOTAL</span>
+                <h2>₹ {{ sale.total_amount }}</h2>
+            </div>
+
+        </div>
+
+        <!-- THANK YOU MESSAGE -->
+        <div class="invoice-thankyou">
+            <div class="thankyou-icon">🛒</div>
+            <h3>Thank You for Your Purchase!</h3>
+            <p>We appreciate your business. Visit us again.</p>
+            <div class="thankyou-line"></div>
+        </div>
+
+        <!-- INVOICE FOOTER -->
+        <div class="invoice-bottom-note">
+            <span>♧ &nbsp; Kathirvelan Electronics</span>
+            <span>Generated using <strong>StockPilot</strong></span>
+            <span>{{ sale.sale_date }}</span>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="invoice-actions">
+            <button onclick="window.print()" class="print-btn">
+                Print Invoice
+            </button>
+
+            <a href="{% url 'add_sale' %}" class="invoice-create-btn">
+                + &nbsp; Create Another Sale
+            </a>
+        </div>
+
+        <div class="invoice-dashboard-link">
+            <a href="{% url 'dashboard' %}" class="back-dashboard">
+                ← &nbsp; Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

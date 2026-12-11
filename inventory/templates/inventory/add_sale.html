@@ -1,0 +1,276 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Sale | StockPilot</title>
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body>
+
+<div class="form-page sales-page">
+
+    <!-- PAGE HEADER -->
+    <div class="form-page-header">
+        <div>
+            <h1>Create New Sale</h1>
+            <p>Create customer bills, record payments and automatically update inventory.</p>
+        </div>
+    </div>
+
+    <!-- ERROR MESSAGE -->
+    {% if error %}
+        <div class="stock-error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <!-- SUCCESS MESSAGE -->
+    {% if success %}
+        <div class="sale-success">
+            <h3>✓ Sale Created Successfully!</h3>
+            <p>Your customer invoice has been generated.</p>
+            <p>Invoice Number: <strong>{{ invoice_number }}</strong></p>
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- CUSTOMER DETAILS -->
+        <div class="product-form-card sale-section">
+
+            <div class="sale-section-heading">
+                <div class="sale-step">01</div>
+                <div>
+                    <h2 class="section-heading">Customer Details</h2>
+                    <p>Enter the customer's information for the invoice.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="customer_name">Customer Name</label>
+                    <input
+                        type="text"
+                        id="customer_name"
+                        name="customer_name"
+                        placeholder="Enter customer name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="customer_phone">Customer Phone</label>
+                    <input
+                        type="text"
+                        id="customer_phone"
+                        name="customer_phone"
+                        placeholder="Enter phone number"
+                    >
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PRODUCT SELECTION -->
+        <div class="product-form-card sale-section">
+
+            <div class="purchase-section-header">
+                <div class="sale-section-heading">
+                    <div class="sale-step">02</div>
+                    <div>
+                        <h2 class="section-heading">Select Products</h2>
+                        <p>Add products and quantities to generate the customer bill.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="product-rows"></div>
+
+            <button type="button" id="add-product" class="add-row-btn">
+                + Add Another Product
+            </button>
+
+        </div>
+
+        <!-- GRAND TOTAL -->
+        <div class="sale-total-card">
+
+            <div>
+                <p>Grand Total</p>
+                <span>Total amount payable by customer</span>
+            </div>
+
+            <div class="sale-total-amount">
+                ₹ <span id="grand-total">0.00</span>
+            </div>
+
+        </div>
+
+        <!-- PAYMENT DETAILS -->
+        <div class="product-form-card sale-section">
+
+            <div class="sale-section-heading">
+                <div class="sale-step">03</div>
+                <div>
+                    <h2 class="section-heading">Payment Details</h2>
+                    <p>Select how the customer is paying for this purchase.</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="payment_method">Payment Method</label>
+
+                <select name="payment_method" id="payment_method" required>
+                    <option value="">Select Payment Method</option>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Card">Card</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="sale-submit">
+            <button type="submit">
+                Create Sale & Generate Bill
+            </button>
+        </div>
+
+    </form>
+
+    <!-- PRODUCT ROW TEMPLATE -->
+    <template id="product-row-template">
+
+        <div class="product-row sale-product-row">
+
+            <div class="form-group">
+                <label>Product</label>
+
+                <select name="product_ids[]" required>
+                    <option value="">Select Product</option>
+
+                    {% for product in products %}
+                    <option value="{{ product.id }}">
+                        {{ product.product_name }} - ₹{{ product.selling_price }}
+                        (Stock: {{ product.quantity }})
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Quantity</label>
+
+                <input
+                    type="number"
+                    name="quantities[]"
+                    min="1"
+                    step="1"
+                    placeholder="Enter quantity"
+                    required
+                >
+            </div>
+
+            <div class="form-group remove-product-wrapper">
+                <label>Action</label>
+
+                <button type="button" class="remove-product">
+                    Remove
+                </button>
+            </div>
+
+        </div>
+
+    </template>
+
+    <!-- FOOTER -->
+    <div class="page-footer">
+        <a href="{% url 'dashboard' %}" class="back-dashboard">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+    const productRows = document.getElementById('product-rows');
+    const productTemplate = document.getElementById('product-row-template');
+    const addProductButton = document.getElementById('add-product');
+
+    // Add a new product row
+    function addProductRow() {
+        const newRow = productTemplate.content.cloneNode(true);
+        productRows.appendChild(newRow);
+    }
+
+    addProductButton.addEventListener('click', addProductRow);
+
+    // Calculate the grand total
+    function calculateTotal() {
+
+        let total = 0;
+
+        const rows = document.querySelectorAll('.sale-product-row');
+
+        rows.forEach(function(row) {
+
+            const productSelect = row.querySelector('select');
+            const quantityInput = row.querySelector('input');
+
+            const selectedOption =
+                productSelect.options[productSelect.selectedIndex];
+
+            if (productSelect.value !== '' && quantityInput.value !== '') {
+
+                const priceMatch =
+                    selectedOption.textContent.match(/₹([\d.]+)/);
+
+                if (priceMatch) {
+
+                    const price = parseFloat(priceMatch[1]);
+                    const quantity = parseInt(quantityInput.value);
+
+                    if (quantity > 0) {
+                        total += price * quantity;
+                    }
+                }
+            }
+        });
+
+        document.getElementById('grand-total').textContent =
+            total.toFixed(2);
+    }
+
+    // Update total when product or quantity changes
+    productRows.addEventListener('change', calculateTotal);
+    productRows.addEventListener('input', calculateTotal);
+
+    // Remove a product row
+    productRows.addEventListener('click', function(event) {
+
+        if (event.target.classList.contains('remove-product')) {
+
+            if (productRows.children.length > 1) {
+
+                event.target.closest('.sale-product-row').remove();
+
+                calculateTotal();
+            }
+        }
+    });
+
+    // Start with one product row
+    addProductRow();
+</script>
+
+</body>
+</html>

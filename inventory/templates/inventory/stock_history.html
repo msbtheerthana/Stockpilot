@@ -1,0 +1,116 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock History | StockPilot</title>
+    <link rel="stylesheet" href="{% static 'inventory/style.css' %}">
+</head>
+
+<body>
+
+<div class="form-page stock-history-page">
+
+    <!-- Page Header -->
+    <div class="form-page-header">
+        <div>
+            <h1>Inventory Movement History</h1>
+            <p>Track stock additions, sales and adjustments made to your inventory.</p>
+        </div>
+    </div>
+
+    <!-- Information Banner -->
+    <div class="history-info-banner">
+        <div class="history-info-icon">↻</div>
+        <div>
+            <h3>Inventory Activity Log</h3>
+            <p>
+                Review your stock movement records to understand when products
+                were added, removed or adjusted and why each change occurred.
+            </p>
+        </div>
+    </div>
+
+    <!-- Movement History Table -->
+    <div class="products-table-card">
+
+        <div class="history-table-heading">
+            <div>
+                <h2>Stock Movement Records</h2>
+                <p>A record of inventory changes in your store.</p>
+            </div>
+
+            <span class="history-count">
+                {{ movements|length }} Records
+            </span>
+        </div>
+
+        <div class="table-container">
+
+            <table class="products-table stock-history-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product Name</th>
+                        <th>Movement Type</th>
+                        <th>Quantity</th>
+                        <th>Reason</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for movement in movements %}
+                    <tr>
+
+                        <td>{{ movement.id }}</td>
+
+                        <td>
+                            <strong>{{ movement.product.product_name }}</strong>
+                        </td>
+
+                        <td>
+                            <span class="movement-type">
+                                {{ movement.movement_type }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>{{ movement.quantity }}</strong>
+                        </td>
+
+                        <td>{{ movement.reason }}</td>
+
+                        <td>{{ movement.created_at|date:"d M Y, h:i A" }}</td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-table-message">
+                            No stock movements found yet. Inventory activities
+                            will appear here when stock changes occur.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="page-footer">
+        <a href="{% url 'dashboard' %}" class="back-dashboard">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>
